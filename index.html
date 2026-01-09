@@ -1,0 +1,1111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web APIs & Fetch API | AediaX Tech Training</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --vs-bg: #1e1e1e;
+            --vs-sidebar: #252526;
+            --vs-active: #37373d;
+            --vs-text: #cccccc;
+            --vs-blue: #569cd6;
+            --vs-green: #4ec9b0;
+            --vs-yellow: #dcdcaa;
+            --vs-purple: #c586c0;
+            --vs-orange: #ce9178;
+            --vs-red: #f44747;
+            --vs-comment: #6a9955;
+            --vs-border: #464647;
+        }
+
+        body {
+            font-family: 'Source Code Pro', monospace;
+            background-color: var(--vs-bg);
+            color: var(--vs-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--vs-sidebar);
+            padding: 20px 0;
+            border-right: 1px solid var(--vs-border);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--vs-border);
+            margin-bottom: 20px;
+        }
+
+        .company-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .company-logo i {
+            color: var(--vs-blue);
+            font-size: 1.5rem;
+        }
+
+        .company-logo h2 {
+            color: var(--vs-blue);
+            font-size: 1.2rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active {
+            background-color: var(--vs-active);
+            border-left: 3px solid var(--vs-blue);
+        }
+
+        .nav-item i {
+            width: 20px;
+            margin-right: 10px;
+            color: var(--vs-blue);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 0;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .content-header {
+            background-color: var(--vs-sidebar);
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--vs-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .content-header h1 {
+            color: var(--vs-blue);
+            font-size: 1.5rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background: none;
+            border: 1px solid var(--vs-border);
+            color: var(--vs-text);
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Source Code Pro', monospace;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .content-body {
+            padding: 30px;
+        }
+
+        /* Documentation Sections */
+        .section {
+            margin-bottom: 40px;
+            background-color: rgba(37, 37, 38, 0.7);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--vs-border);
+        }
+
+        .section-header {
+            background-color: var(--vs-active);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--vs-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header i {
+            color: var(--vs-blue);
+        }
+
+        .section-content {
+            padding: 20px;
+        }
+
+        /* Text formatting */
+        h3 {
+            color: var(--vs-blue);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Code formatting */
+        .code-block {
+            background-color: rgba(30, 30, 30, 0.8);
+            border: 1px solid var(--vs-border);
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Source Code Pro', monospace;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            color: var(--vs-comment);
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--vs-text);
+            cursor: pointer;
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.8rem;
+        }
+
+        .copy-btn:hover {
+            color: var(--vs-blue);
+        }
+
+        /* Syntax highlighting */
+        .keyword {
+            color: var(--vs-blue);
+        }
+
+        .function {
+            color: var(--vs-yellow);
+        }
+
+        .string {
+            color: var(--vs-orange);
+        }
+
+        .comment {
+            color: var(--vs-comment);
+        }
+
+        .number {
+            color: var(--vs-green);
+        }
+
+        .operator {
+            color: var(--vs-purple);
+        }
+
+        .variable {
+            color: var(--vs-text);
+        }
+
+        /* Tables */
+        .api-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .api-table th {
+            background-color: var(--vs-active);
+            color: var(--vs-blue);
+            padding: 10px;
+            text-align: left;
+            border: 1px solid var(--vs-border);
+        }
+
+        .api-table td {
+            padding: 10px;
+            border: 1px solid var(--vs-border);
+        }
+
+        .api-table tr:nth-child(even) {
+            background-color: rgba(37, 37, 38, 0.5);
+        }
+
+        /* Tags and badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .badge-green {
+            background-color: rgba(78, 201, 176, 0.2);
+            color: var(--vs-green);
+            border: 1px solid rgba(78, 201, 176, 0.4);
+        }
+
+        .badge-blue {
+            background-color: rgba(86, 156, 214, 0.2);
+            color: var(--vs-blue);
+            border: 1px solid rgba(86, 156, 214, 0.4);
+        }
+
+        .badge-yellow {
+            background-color: rgba(220, 220, 170, 0.2);
+            color: var(--vs-yellow);
+            border: 1px solid rgba(220, 220, 170, 0.4);
+        }
+
+        .badge-red {
+            background-color: rgba(244, 71, 71, 0.2);
+            color: var(--vs-red);
+            border: 1px solid rgba(244, 71, 71, 0.4);
+        }
+
+        /* Tips and notes */
+        .tip {
+            background-color: rgba(86, 156, 214, 0.1);
+            border-left: 3px solid var(--vs-blue);
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .warning {
+            background-color: rgba(244, 71, 71, 0.1);
+            border-left: 3px solid var(--vs-red);
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .success {
+            background-color: rgba(78, 201, 176, 0.1);
+            border-left: 3px solid var(--vs-green);
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .content-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="company-logo">
+                    <i class="fas fa-code"></i>
+                    <h2>AediaX Tech</h2>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="intro">
+                    <i class="fas fa-book"></i> Introduction to API
+                </li>
+                <li class="nav-item" data-section="importance">
+                    <i class="fas fa-star"></i> Why APIs Are Important
+                </li>
+                <li class="nav-item" data-section="types">
+                    <i class="fas fa-layer-group"></i> Types of APIs
+                </li>
+                <li class="nav-item" data-section="communication">
+                    <i class="fas fa-exchange-alt"></i> API Communication Basics
+                </li>
+                <li class="nav-item" data-section="fetch-api">
+                    <i class="fas fa-download"></i> What is Fetch API?
+                </li>
+                <li class="nav-item" data-section="syntax">
+                    <i class="fas fa-code"></i> Basic Fetch API Syntax
+                </li>
+                <li class="nav-item" data-section="get-request">
+                    <i class="fas fa-database"></i> GET Request
+                </li>
+                <li class="nav-item" data-section="async-await">
+                    <i class="fas fa-clock"></i> Using Async/Await
+                </li>
+                <li class="nav-item" data-section="post-request">
+                    <i class="fas fa-paper-plane"></i> POST Request
+                </li>
+                <li class="nav-item" data-section="put-patch">
+                    <i class="fas fa-edit"></i> PUT vs PATCH
+                </li>
+                <li class="nav-item" data-section="delete-request">
+                    <i class="fas fa-trash"></i> DELETE Request
+                </li>
+                <li class="nav-item" data-section="error-handling">
+                    <i class="fas fa-exclamation-triangle"></i> Error Handling
+                </li>
+                <li class="nav-item" data-section="mistakes">
+                    <i class="fas fa-times-circle"></i> Common Mistakes
+                </li>
+                <li class="nav-item" data-section="security">
+                    <i class="fas fa-shield-alt"></i> Security Best Practices
+                </li>
+                <li class="nav-item" data-section="application-flow">
+                    <i class="fas fa-project-diagram"></i> Real-World Application Flow
+                </li>
+                <li class="nav-item" data-section="interview">
+                    <i class="fas fa-question-circle"></i> Interview Questions
+                </li>
+                <li class="nav-item" data-section="assignment">
+                    <i class="fas fa-tasks"></i> Intern Assignment
+                </li>
+                <li class="nav-item" data-section="conclusion">
+                    <i class="fas fa-graduation-cap"></i> Conclusion
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-header">
+                <h1><i class="fas fa-file-alt"></i> Web APIs & Fetch API in JavaScript</h1>
+                <div class="controls">
+                    <button class="control-btn" id="toggle-theme"><i class="fas fa-moon"></i> Theme</button>
+                    <button class="control-btn" id="print-btn"><i class="fas fa-print"></i> Print</button>
+                </div>
+            </div>
+
+            <div class="content-body">
+                <!-- Introduction Section -->
+                <div class="section" id="intro">
+                    <div class="section-header">
+                        <i class="fas fa-book"></i>
+                        <h3>1️⃣ Introduction to API</h3>
+                    </div>
+                    <div class="section-content">
+                        <h3>What is an API?</h3>
+                        <p>API (Application Programming Interface) is a set of rules that allows one software application to communicate with another.</p>
+                        
+                        <div class="tip">
+                            <strong>In simple terms:</strong> An API acts as a bridge between the client (frontend) and the server (backend).
+                        </div>
+                        
+                        <h3>Real-Life Analogy</h3>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>API Analogy</span>
+                            </div>
+                            <div>
+                                <span class="variable">You (Client)</span> <span class="operator">→</span> Order food<br>
+                                <span class="variable">Waiter (API)</span> <span class="operator">→</span> Takes request<br>
+                                <span class="variable">Kitchen (Server/Database)</span> <span class="operator">→</span> Prepares data<br>
+                                <span class="variable">Waiter</span> <span class="operator">→</span> Delivers response<br>
+                                <span class="comment">// You never go into the kitchen directly — same with APIs.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Why APIs Are Important -->
+                <div class="section" id="importance" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-star"></i>
+                        <h3>2️⃣ Why APIs Are Important?</h3>
+                    </div>
+                    <div class="section-content">
+                        <p>APIs are used to:</p>
+                        <ul>
+                            <li>Fetch data from servers</li>
+                            <li>Send data to databases</li>
+                            <li>Integrate third-party services</li>
+                            <li>Build scalable applications</li>
+                        </ul>
+                        
+                        <h3>Examples:</h3>
+                        <div class="badge badge-blue">Login / Signup</div>
+                        <div class="badge badge-green">Payment Gateway</div>
+                        <div class="badge badge-yellow">Weather App</div>
+                        <div class="badge badge-blue">Google Maps</div>
+                        <div class="badge badge-green">Social Media Apps</div>
+                    </div>
+                </div>
+
+                <!-- Types of APIs -->
+                <div class="section" id="types" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-layer-group"></i>
+                        <h3>3️⃣ Types of APIs</h3>
+                    </div>
+                    <div class="section-content">
+                        <h3>🔹 Based on Usage</h3>
+                        <table class="api-table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Public API</strong></td>
+                                    <td>Available for everyone</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Private API</strong></td>
+                                    <td>Used internally within company</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Partner API</strong></td>
+                                    <td>Shared with selected partners</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <h3>🔹 Free API vs Paid API</h3>
+                        
+                        <div class="success">
+                            <h4>✅ Free APIs</h4>
+                            <ul>
+                                <li>Limited requests</li>
+                                <li>Good for learning and testing</li>
+                                <li>No SLA (Service Level Agreement)</li>
+                            </ul>
+                            <p><strong>Examples:</strong> JSONPlaceholder, OpenWeather (limited), Public GitHub APIs</p>
+                        </div>
+                        
+                        <div class="warning">
+                            <h4>💰 Paid APIs</h4>
+                            <ul>
+                                <li>High request limits</li>
+                                <li>Better performance</li>
+                                <li>Support & SLA provided</li>
+                            </ul>
+                            <p><strong>Examples:</strong> Google Maps API, Stripe Payment API, AWS APIs</p>
+                        </div>
+                        
+                        <div class="tip">
+                            <strong>📌 Industry Tip:</strong> Free APIs are used in development, paid APIs are used in production.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Communication Basics -->
+                <div class="section" id="communication" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-exchange-alt"></i>
+                        <h3>4️⃣ API Communication Basics</h3>
+                    </div>
+                    <div class="section-content">
+                        <h3>HTTP Methods</h3>
+                        <table class="api-table">
+                            <thead>
+                                <tr>
+                                    <th>Method</th>
+                                    <th>Purpose</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge badge-green">GET</span></td>
+                                    <td>Fetch data</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-blue">POST</span></td>
+                                    <td>Send data</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-yellow">PUT</span></td>
+                                    <td>Update full data</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-yellow">PATCH</span></td>
+                                    <td>Update partial data</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-red">DELETE</span></td>
+                                    <td>Remove data</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- What is Fetch API? -->
+                <div class="section" id="fetch-api" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-download"></i>
+                        <h3>5️⃣ What is Fetch API?</h3>
+                    </div>
+                    <div class="section-content">
+                        <p>The Fetch API is a modern JavaScript feature used to make HTTP requests to APIs.</p>
+                        <p>It replaces older techniques like:</p>
+                        <ul>
+                            <li>XMLHttpRequest</li>
+                            <li>jQuery AJAX</li>
+                        </ul>
+                        
+                        <h3>Key Features of Fetch API</h3>
+                        <ul>
+                            <li>Promise-based</li>
+                            <li>Cleaner syntax</li>
+                            <li>Works with async/await</li>
+                            <li>Supported in modern browsers</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Basic Fetch API Syntax -->
+                <div class="section" id="syntax" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-code"></i>
+                        <h3>6️⃣ Basic Fetch API Syntax</h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>fetch-syntax.js</span>
+                                <button class="copy-btn" data-code="fetch-syntax">Copy</button>
+                            </div>
+                            <div>
+                                <span class="function">fetch</span>(<span class="string">"API_URL"</span>)<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;.<span class="function">then</span>(<span class="variable">response</span> <span class="operator">=></span> <span class="variable">response</span>.<span class="function">json</span>())<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;.<span class="function">then</span>(<span class="variable">data</span> <span class="operator">=></span> <span class="function">console</span>.<span class="function">log</span>(<span class="variable">data</span>))<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;.<span class="function">catch</span>(<span class="variable">error</span> <span class="operator">=></span> <span class="function">console</span>.<span class="function">log</span>(<span class="variable">error</span>));
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GET Request -->
+                <div class="section" id="get-request" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-database"></i>
+                        <h3>7️⃣ GET Request (Fetching Data)</h3>
+                    </div>
+                    <div class="section-content">
+                        <h3>Example: Fetch Users</h3>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>get-request.js</span>
+                                <button class="copy-btn" data-code="get-request">Copy</button>
+                            </div>
+                            <div>
+                                <span class="function">fetch</span>(<span class="string">"https://jsonplaceholder.typicode.com/users"</span>)<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;.<span class="function">then</span>(<span class="variable">response</span> <span class="operator">=></span> <span class="variable">response</span>.<span class="function">json</span>())<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;.<span class="function">then</span>(<span class="variable">data</span> <span class="operator">=></span> {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">data</span>.<span class="function">forEach</span>(<span class="variable">user</span> <span class="operator">=></span> {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="function">console</span>.<span class="function">log</span>(<span class="variable">user</span>.<span class="variable">name</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;})<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;.<span class="function">catch</span>(<span class="variable">error</span> <span class="operator">=></span> <span class="function">console</span>.<span class="function">error</span>(<span class="variable">error</span>));
+                            </div>
+                        </div>
+                        
+                        <div class="tip">
+                            <strong>📌 Use Case</strong><br>
+                            <ul>
+                                <li>Display user list</li>
+                                <li>Dashboard data</li>
+                                <li>Product listing</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Using Async/Await -->
+                <div class="section" id="async-await" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-clock"></i>
+                        <h3>8️⃣ Using Fetch with async / await (Professional Way)</h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>async-await.js</span>
+                                <button class="copy-btn" data-code="async-await">Copy</button>
+                            </div>
+                            <div>
+                                <span class="keyword">async function</span> <span class="function">getUsers</span>() {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> <span class="variable">response</span> = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">"https://jsonplaceholder.typicode.com/users"</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> <span class="variable">data</span> = <span class="keyword">await</span> <span class="variable">response</span>.<span class="function">json</span>();<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="function">console</span>.<span class="function">log</span>(<span class="variable">data</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;} <span class="keyword">catch</span> (<span class="variable">error</span>) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="function">console</span>.<span class="function">error</span>(<span class="string">"Error:"</span>, <span class="variable">error</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                }<br><br>
+                                <span class="function">getUsers</span>();
+                            </div>
+                        </div>
+                        
+                        <div class="success">
+                            <strong>✔ Cleaner</strong><br>
+                            <strong>✔ Readable</strong><br>
+                            <strong>✔ Preferred in industry</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- POST Request -->
+                <div class="section" id="post-request" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-paper-plane"></i>
+                        <h3>9️⃣ POST Request (Sending Data)</h3>
+                    </div>
+                    <div class="section-content">
+                        <h3>Example: Add New Data</h3>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>post-request.js</span>
+                                <button class="copy-btn" data-code="post-request">Copy</button>
+                            </div>
+                            <div>
+                                <span class="function">fetch</span>(<span class="string">"https://jsonplaceholder.typicode.com/posts"</span>, {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">method</span>: <span class="string">"POST"</span>,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">headers</span>: {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"Content-Type"</span>: <span class="string">"application/json"</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">body</span>: <span class="function">JSON</span>.<span class="function">stringify</span>({<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">title</span>: <span class="string">"AediaX Intern"</span>,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">body</span>: <span class="string">"Learning Fetch API"</span>,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">userId</span>: <span class="number">1</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;})<br>
+                                })<br>
+                                .<span class="function">then</span>(<span class="variable">response</span> <span class="operator">=></span> <span class="variable">response</span>.<span class="function">json</span>())<br>
+                                .<span class="function">then</span>(<span class="variable">data</span> <span class="operator">=></span> <span class="function">console</span>.<span class="function">log</span>(<span class="variable">data</span>));
+                            </div>
+                        </div>
+                        
+                        <div class="tip">
+                            <strong>📌 Use Case</strong><br>
+                            <ul>
+                                <li>Signup form</li>
+                                <li>Login system</li>
+                                <li>Feedback submission</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PUT vs PATCH -->
+                <div class="section" id="put-patch" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-edit"></i>
+                        <h3>🔟 PUT vs PATCH (Updating Data)</h3>
+                    </div>
+                    <div class="section-content">
+                        <h3>PUT – Full Update</h3>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>put-request.js</span>
+                                <button class="copy-btn" data-code="put-request">Copy</button>
+                            </div>
+                            <div>
+                                <span class="function">fetch</span>(<span class="string">"https://jsonplaceholder.typicode.com/posts/1"</span>, {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">method</span>: <span class="string">"PUT"</span>,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">headers</span>: { <span class="string">"Content-Type"</span>: <span class="string">"application/json"</span> },<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">body</span>: <span class="function">JSON</span>.<span class="function">stringify</span>({<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">title</span>: <span class="string">"Updated Title"</span>,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">body</span>: <span class="string">"Updated Content"</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;})<br>
+                                });
+                            </div>
+                        </div>
+                        
+                        <h3>PATCH – Partial Update</h3>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>patch-request.js</span>
+                                <button class="copy-btn" data-code="patch-request">Copy</button>
+                            </div>
+                            <div>
+                                <span class="function">fetch</span>(<span class="string">"https://jsonplaceholder.typicode.com/posts/1"</span>, {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">method</span>: <span class="string">"PATCH"</span>,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">headers</span>: { <span class="string">"Content-Type"</span>: <span class="string">"application/json"</span> },<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">body</span>: <span class="function">JSON</span>.<span class="function">stringify</span>({<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">title</span>: <span class="string">"Only Title Updated"</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;})<br>
+                                });
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DELETE Request -->
+                <div class="section" id="delete-request" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-trash"></i>
+                        <h3>1️⃣1️⃣ DELETE Request</h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>delete-request.js</span>
+                                <button class="copy-btn" data-code="delete-request">Copy</button>
+                            </div>
+                            <div>
+                                <span class="function">fetch</span>(<span class="string">"https://jsonplaceholder.typicode.com/posts/1"</span>, {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">method</span>: <span class="string">"DELETE"</span><br>
+                                })<br>
+                                .<span class="function">then</span>(() <span class="operator">=></span> <span class="function">console</span>.<span class="function">log</span>(<span class="string">"Deleted Successfully"</span>));
+                            </div>
+                        </div>
+                        
+                        <div class="tip">
+                            <strong>📌 Use Case</strong><br>
+                            <ul>
+                                <li>Remove record</li>
+                                <li>Cancel order</li>
+                                <li>Delete user</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Handling -->
+                <div class="section" id="error-handling" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>1️⃣2️⃣ Error Handling in Fetch API</h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="warning">
+                            <strong>⚠ Important:</strong> Fetch does not automatically fail for HTTP errors (404, 500).
+                        </div>
+                        
+                        <h3>Correct Way</h3>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>error-handling.js</span>
+                                <button class="copy-btn" data-code="error-handling">Copy</button>
+                            </div>
+                            <div>
+                                <span class="keyword">async function</span> <span class="function">fetchData</span>() {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> <span class="variable">response</span> = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">"API_URL"</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (!<span class="variable">response</span>.<span class="variable">ok</span>) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">throw new</span> <span class="function">Error</span>(<span class="string">"Network response was not ok"</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> <span class="variable">data</span> = <span class="keyword">await</span> <span class="variable">response</span>.<span class="function">json</span>();<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="function">console</span>.<span class="function">log</span>(<span class="variable">data</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;} <span class="keyword">catch</span> (<span class="variable">error</span>) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="function">console</span>.<span class="function">error</span>(<span class="string">"Fetch error:"</span>, <span class="variable">error</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Common Mistakes -->
+                <div class="section" id="mistakes" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-times-circle"></i>
+                        <h3>1️⃣3️⃣ Common Mistakes by Interns ❌</h3>
+                    </div>
+                    <div class="section-content">
+                        <ul>
+                            <li>Forgetting await response.json()</li>
+                            <li>Not handling errors</li>
+                            <li>Missing headers</li>
+                            <li>Using GET for sensitive data</li>
+                            <li>Hardcoding API keys</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Security Best Practices -->
+                <div class="section" id="security" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>1️⃣4️⃣ Security Best Practices 🔐</h3>
+                    </div>
+                    <div class="section-content">
+                        <ul>
+                            <li>Never expose API keys in frontend</li>
+                            <li>Use environment variables</li>
+                            <li>Use HTTPS always</li>
+                            <li>Validate data on backend</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Real-World Application Flow -->
+                <div class="section" id="application-flow" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-project-diagram"></i>
+                        <h3>1️⃣5️⃣ Real-World Application Flow</h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Application Flow</span>
+                            </div>
+                            <div>
+                                <span class="variable">User</span> <span class="operator">→</span> <span class="variable">UI</span> <span class="operator">→</span> <span class="variable">Fetch API</span> <span class="operator">→</span> <span class="variable">Backend</span> <span class="operator">→</span> <span class="variable">Database</span> <span class="operator">→</span> <span class="variable">Response</span> <span class="operator">→</span> <span class="variable">UI Update</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interview Questions -->
+                <div class="section" id="interview" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-question-circle"></i>
+                        <h3>1️⃣6️⃣ Interview Questions (Must Prepare)</h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="tip">
+                            <strong>Q1. What is an API?</strong><br>
+                            👉 API allows two software systems to communicate.
+                        </div>
+                        
+                        <div class="tip">
+                            <strong>Q2. What is Fetch API?</strong><br>
+                            👉 Fetch API is used to make HTTP requests using Promises.
+                        </div>
+                        
+                        <div class="tip">
+                            <strong>Q3. Difference between PUT and PATCH?</strong><br>
+                            👉 PUT updates full resource, PATCH updates partial data.
+                        </div>
+                        
+                        <div class="tip">
+                            <strong>Q4. Free API vs Paid API?</strong><br>
+                            👉 Free APIs have limits, Paid APIs offer performance and support.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Intern Assignment -->
+                <div class="section" id="assignment" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-tasks"></i>
+                        <h3>1️⃣7️⃣ Intern Assignment – AediaX</h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="success">
+                            <strong>✅ Assignment Requirements:</strong>
+                            <ul>
+                                <li>Create an HTML page</li>
+                                <li>Fetch API data</li>
+                                <li>Display in table</li>
+                                <li>Use async/await</li>
+                                <li>Add error handling</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conclusion -->
+                <div class="section" id="conclusion" style="display: none;">
+                    <div class="section-header">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h3>📌 Conclusion</h3>
+                    </div>
+                    <div class="section-content">
+                        <p>Understanding APIs and Fetch API is a core frontend skill required for:</p>
+                        <ul>
+                            <li>Web Development</li>
+                            <li>Mobile Apps</li>
+                            <li>Full Stack Projects</li>
+                        </ul>
+                        <p>This knowledge will be used daily in real projects at AediaX Tech.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+            
+            // Show first section by default
+            sections[0].style.display = 'block';
+            
+            // Navigation click handler
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // Remove active class from all items
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Hide all sections
+                    sections.forEach(section => {
+                        section.style.display = 'none';
+                    });
+                    
+                    // Show the selected section
+                    const sectionId = this.getAttribute('data-section');
+                    document.getElementById(sectionId).style.display = 'block';
+                });
+            });
+            
+            // Copy button functionality
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            copyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const codeType = this.getAttribute('data-code');
+                    let codeToCopy = '';
+                    
+                    // Get the code content based on the code type
+                    const codeBlock = this.closest('.code-block');
+                    const codeContent = codeBlock.querySelector('div:last-child');
+                    
+                    // Create a temporary element to copy text
+                    const tempElement = document.createElement('textarea');
+                    tempElement.value = codeContent.innerText;
+                    document.body.appendChild(tempElement);
+                    tempElement.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempElement);
+                    
+                    // Show feedback
+                    const originalText = this.textContent;
+                    this.textContent = 'Copied!';
+                    this.style.color = '#4ec9b0';
+                    
+                    setTimeout(() => {
+                        this.textContent = originalText;
+                        this.style.color = '';
+                    }, 2000);
+                });
+            });
+            
+            // Theme toggle
+            const toggleThemeBtn = document.getElementById('toggle-theme');
+            toggleThemeBtn.addEventListener('click', function() {
+                const isDark = document.body.style.backgroundColor === 'rgb(255, 255, 255)';
+                
+                if (isDark) {
+                    // Switch to dark theme (VS Code)
+                    document.body.style.backgroundColor = '#1e1e1e';
+                    document.body.style.color = '#cccccc';
+                    
+                    document.querySelectorAll('.section').forEach(el => {
+                        el.style.backgroundColor = 'rgba(37, 37, 38, 0.7)';
+                    });
+                    
+                    document.querySelectorAll('.section-header').forEach(el => {
+                        el.style.backgroundColor = '#37373d';
+                    });
+                    
+                    document.querySelectorAll('.code-block').forEach(el => {
+                        el.style.backgroundColor = 'rgba(30, 30, 30, 0.8)';
+                    });
+                    
+                    toggleThemeBtn.innerHTML = '<i class="fas fa-moon"></i> Dark';
+                } else {
+                    // Switch to light theme
+                    document.body.style.backgroundColor = '#ffffff';
+                    document.body.style.color = '#333333';
+                    
+                    document.querySelectorAll('.section').forEach(el => {
+                        el.style.backgroundColor = '#f5f5f5';
+                    });
+                    
+                    document.querySelectorAll('.section-header').forEach(el => {
+                        el.style.backgroundColor = '#e0e0e0';
+                    });
+                    
+                    document.querySelectorAll('.code-block').forEach(el => {
+                        el.style.backgroundColor = '#f8f8f8';
+                    });
+                    
+                    toggleThemeBtn.innerHTML = '<i class="fas fa-sun"></i> Light';
+                }
+            });
+            
+            // Print functionality
+            document.getElementById('print-btn').addEventListener('click', function() {
+                window.print();
+            });
+            
+            // Demo fetch call
+            async function demoFetch() {
+                try {
+                    const response = await fetch('https://jsonplaceholder.typicode.com/users/1');
+                    const data = await response.json();
+                    console.log('Demo fetch successful:', data);
+                } catch (error) {
+                    console.error('Demo fetch error:', error);
+                }
+            }
+            
+            // Run demo fetch on page load
+            demoFetch();
+        });
+    </script>
+</body>
+</html>
